@@ -1,2 +1,3 @@
 [alias]
-stask = ["run", "--package", "stask", "--quiet", "--"]
+# Run extensions in the independent stask workspace and reuse the root build directory.
+stask = ["run", "--manifest-path", "stask/Cargo.toml", "--target-dir", "target", "--quiet", "--"]
