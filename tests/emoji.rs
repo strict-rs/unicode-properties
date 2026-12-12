@@ -1,6 +1,12 @@
 #![cfg(feature = "emoji")]
 
-use strict_test_support::{ComparisonFailure, PredicateFailure, ensure_eq, ensure_that};
+#[path = "support/comparison.rs"]
+mod comparison;
+#[path = "support/observations.rs"]
+mod observations;
+
+use comparison::{PropertyMismatch, compare};
+use observations::{UnexpectedProperties, require};
 use unicode_properties::{EmojiStatus, UnicodeEmoji};
 
 /// Scalar and the complete public emoji status/predicate observations.
@@ -9,14 +15,14 @@ type EmojiCase = (char, EmojiStatus, bool, bool, bool);
 /// Every scalar representable by one byte retains its supported status class.
 #[test]
 fn all_ascii_are_either_nonemoji_or_emojiother()
--> Result<(), PredicateFailure<Vec<(char, EmojiStatus)>>> {
+-> Result<(), UnexpectedProperties<Vec<(char, EmojiStatus)>>> {
     let observations = (u8::MIN..=u8::MAX)
         .map(|byte| {
             let scalar = char::from(byte);
             (scalar, scalar.emoji_status())
         })
         .collect::<Vec<_>>();
-    ensure_that(
+    require(
         observations,
         "8-bit characters retain their supported emoji status classes",
         |observations| {
@@ -30,12 +36,11 @@ fn all_ascii_are_either_nonemoji_or_emojiother()
             })
         },
     )
-    .map(drop)
 }
 
 /// Preserve the original crab status and all three public predicate outcomes.
 #[test]
-fn emoji_test() -> Result<(), ComparisonFailure<EmojiCase, EmojiCase>> {
+fn emoji_test() -> Result<(), PropertyMismatch<EmojiCase>> {
     let scalar = '🦀';
     let observed = (
         scalar,
@@ -44,18 +49,16 @@ fn emoji_test() -> Result<(), ComparisonFailure<EmojiCase, EmojiCase>> {
         scalar.is_emoji_component(),
         scalar.is_emoji_char_or_emoji_component(),
     );
-    ensure_eq(
+    compare(
         observed,
         (scalar, EmojiStatus::EmojiPresentation, true, false, true),
         "crab is an emoji presentation scalar and not an emoji component",
     )
-    .map(drop)
 }
 
 /// Unicode 18 additions and adjacent unassigned values keep their native status.
 #[test]
-fn unicode18_emoji_assignments_and_boundaries()
--> Result<(), ComparisonFailure<[EmojiCase; 6], [EmojiCase; 6]>> {
+fn unicode18_emoji_assignments_and_boundaries() -> Result<(), PropertyMismatch<[EmojiCase; 6]>> {
     let expected = [
         (
             '\u{1FA8B}',
@@ -103,18 +106,17 @@ fn unicode18_emoji_assignments_and_boundaries()
             scalar.is_emoji_char_or_emoji_component(),
         )
     });
-    ensure_eq(
+    compare(
         observed,
         expected,
         "Unicode 18 emoji additions and their boundary must retain every property",
     )
-    .map(drop)
 }
 
 /// Component-only scalars and ordinary characters preserve both property polarities.
 #[test]
 fn component_only_scalars_are_components_without_being_emoji()
--> Result<(), ComparisonFailure<[EmojiCase; 8], [EmojiCase; 8]>> {
+-> Result<(), PropertyMismatch<[EmojiCase; 8]>> {
     let expected = [
         (
             '\u{200D}',
@@ -170,10 +172,9 @@ fn component_only_scalars_are_components_without_being_emoji()
             scalar.is_emoji_char_or_emoji_component(),
         )
     });
-    ensure_eq(
+    compare(
         observed,
         expected,
         "component membership must include component-only scalars and reject noncomponents",
     )
-    .map(drop)
 }

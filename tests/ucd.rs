@@ -4,7 +4,10 @@
 
 use std::num::{ParseIntError, TryFromIntError};
 
-use strict_test_support::{PredicateFailure, ensure_that};
+#[path = "support/observations.rs"]
+mod observations;
+
+use observations::{UnexpectedProperties, require};
 
 /// Original record with both native integer parses and its optional property.
 type RangeRecord = (
@@ -92,7 +95,7 @@ type CategoryEvidence = ((u64, u64, u64), Vec<RangeRecord>, Vec<CategoryObservat
 #[cfg(feature = "general-category")]
 #[test]
 fn categories_match_official_unicode18_for_every_scalar()
--> Result<(), PredicateFailure<CategoryEvidence>> {
+-> Result<(), UnexpectedProperties<CategoryEvidence>> {
     let records = range_records(include_str!(
         "data/unicode/18.0.0/extracted/DerivedGeneralCategory.txt"
     ));
@@ -119,7 +122,7 @@ fn categories_match_official_unicode18_for_every_scalar()
             )
         })
         .collect();
-    ensure_that(
+    require(
         (unicode_properties::UNICODE_VERSION, records, observations),
         "every scalar category must match the complete official Unicode 18 oracle",
         |(version, records, observations)| {
@@ -133,7 +136,6 @@ fn categories_match_official_unicode18_for_every_scalar()
                 })
         },
     )
-    .map(drop)
 }
 
 #[cfg(feature = "emoji")]
@@ -202,8 +204,8 @@ type EmojiEvidence = ((u64, u64, u64), Vec<RangeRecord>, Vec<EmojiObservation>);
 /// Every scalar's status and predicates must agree with the official properties.
 #[cfg(feature = "emoji")]
 #[test]
-fn emoji_matches_official_unicode18_for_every_scalar() -> Result<(), PredicateFailure<EmojiEvidence>>
-{
+fn emoji_matches_official_unicode18_for_every_scalar()
+-> Result<(), UnexpectedProperties<EmojiEvidence>> {
     let records = range_records(include_str!("data/unicode/18.0.0/emoji/emoji-data.txt"));
     let mut expected = vec![[false; 5]; 0x110000];
     for (_, start, end, property) in &records {
@@ -240,7 +242,7 @@ fn emoji_matches_official_unicode18_for_every_scalar() -> Result<(), PredicateFa
             )
         })
         .collect();
-    ensure_that(
+    require(
         (unicode_properties::UNICODE_VERSION, records, observations),
         "every scalar emoji status and predicate must match official Unicode 18 binary properties",
         |(version, records, observations)| {
@@ -262,5 +264,4 @@ fn emoji_matches_official_unicode18_for_every_scalar() -> Result<(), PredicateFa
                     })
         },
     )
-    .map(drop)
 }

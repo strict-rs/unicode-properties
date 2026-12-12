@@ -1,6 +1,9 @@
 #![cfg(feature = "general-category")]
 
-use strict_test_support::{ComparisonFailure, ensure_eq};
+#[path = "support/comparison.rs"]
+mod comparison;
+
+use comparison::{PropertyMismatch, compare};
 use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
 
 /// Scalar, native category/group, and cased-letter membership.
@@ -8,7 +11,7 @@ type CategoryCase = (char, GeneralCategory, GeneralCategoryGroup, bool);
 
 /// Preserve the original category, group, and cased-letter examples.
 #[test]
-fn general_category_test() -> Result<(), ComparisonFailure<[CategoryCase; 4], [CategoryCase; 4]>> {
+fn general_category_test() -> Result<(), PropertyMismatch<[CategoryCase; 4]>> {
     let expected = [
         (
             'A',
@@ -43,18 +46,17 @@ fn general_category_test() -> Result<(), ComparisonFailure<[CategoryCase; 4], [C
             scalar.is_letter_cased(),
         )
     });
-    ensure_eq(
+    compare(
         observed,
         expected,
         "the original category and cased-letter examples retain their complete outcomes",
     )
-    .map(drop)
 }
 
 /// New assignments, range endpoints, and default categories follow Unicode 18.
 #[test]
 fn unicode18_categories_and_unassigned_boundaries()
--> Result<(), ComparisonFailure<[CategoryCase; 9], [CategoryCase; 9]>> {
+-> Result<(), PropertyMismatch<[CategoryCase; 9]>> {
     let expected = [
         (
             '\u{12550}',
@@ -119,10 +121,9 @@ fn unicode18_categories_and_unassigned_boundaries()
             scalar.is_letter_cased(),
         )
     });
-    ensure_eq(
+    compare(
         observed,
         expected,
         "Unicode 18 assignments, gaps, and category groups must agree",
     )
-    .map(drop)
 }
