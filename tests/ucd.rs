@@ -105,10 +105,10 @@ fn categories_match_official_unicode18_for_every_scalar()
             .iter()
             .find(|(name, _)| Some(*name) == *property)
             .map(|(_, category)| *category);
-        if let (Ok(start), Ok(end), Some(category)) = (start, end, category) {
-            if let Some(range) = expected.get_mut(*start..=*end) {
-                range.fill(Some(category));
-            }
+        if let (Ok(start), Ok(end), Some(category)) = (start, end, category)
+            && let Some(range) = expected.get_mut(*start..=*end)
+        {
+            range.fill(Some(category));
         }
     }
     let observations: Vec<CategoryObservation> = (0..=0x10FFFF)
@@ -212,12 +212,12 @@ fn emoji_matches_official_unicode18_for_every_scalar()
         let column = EMOJI_PROPERTIES
             .iter()
             .position(|name| Some(*name) == *property);
-        if let (Ok(start), Ok(end), Some(column)) = (start, end, column) {
-            if let Some(range) = expected.get_mut(*start..=*end) {
-                for properties in range {
-                    if let Some(value) = properties.get_mut(column) {
-                        *value = true;
-                    }
+        if let (Ok(start), Ok(end), Some(column)) = (start, end, column)
+            && let Some(range) = expected.get_mut(*start..=*end)
+        {
+            for properties in range {
+                if let Some(value) = properties.get_mut(column) {
+                    *value = true;
                 }
             }
         }

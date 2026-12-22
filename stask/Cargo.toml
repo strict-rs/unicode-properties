@@ -1,6 +1,7 @@
 [package]
 name         = "stask"
-version      = "0.1.4"
+version      = "0.1.8"
+rust-version = "1.100"
 edition      = "2024"
 authors      = ["Charles Lew <crlf0710@gmail.com>", "Manish Goregaokar <manishsmail@gmail.com>"]
 repository   = "https://github.com/strict-rs/unicode-properties"
@@ -19,16 +20,16 @@ name = "stask"
 path = "src/main.rs"
 
 [dependencies]
-template-core = { version = "0.6.3", registry = "strict" }
-template-stask = { version = "0.6.3", registry = "strict" }
+template-stask = { version = "0.16.0", registry = "strict" }
 
 [dev-dependencies]
-strict-test-support = { version = "0.2.0", registry = "strict" }
+strict-test-support = { version = "0.5.2", registry = "strict" }
+template-core = { version = "0.16.0", registry = "strict" }
 
 [workspace]
 resolver = "3"
 
 [patch.crates-io]
-proc-macro2 = { version = "=1.0.108", registry = "strict" }
-quote = { version = "=1.0.48", registry = "strict" }
-syn = { version = "=3.0.11", registry = "strict" }
+proc-macro2 = { version = "1.0.109", registry = "strict" }
+quote = { version = "1.0.49", registry = "strict" }
+syn = { version = "3.0.12", registry = "strict" }

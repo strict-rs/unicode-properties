@@ -116,7 +116,7 @@ fn unicode18_emoji_assignments_and_boundaries() -> Result<(), PropertyMismatch<[
 /// Component-only scalars and ordinary characters preserve both property polarities.
 #[test]
 fn component_only_scalars_are_components_without_being_emoji()
--> Result<(), PropertyMismatch<[EmojiCase; 8]>> {
+-> Result<(), Box<PropertyMismatch<[EmojiCase; 8]>>> {
     let expected = [
         (
             '\u{200D}',
@@ -177,4 +177,5 @@ fn component_only_scalars_are_components_without_being_emoji()
         expected,
         "component membership must include component-only scalars and reject noncomponents",
     )
+    .map_err(Box::new)
 }

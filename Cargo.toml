@@ -33,11 +33,6 @@ resolver = "3"
 authors = ["Charles Lew <crlf0710@gmail.com>", "Manish Goregaokar <manishsmail@gmail.com>"]
 edition = "2024"
 license = "(MIT OR Apache-2.0) AND Unicode-3.0"
-publish = false
-readme = "README.md"
 repository = "https://github.com/strict-rs/unicode-properties"
-version = "0.1.6"
+version = "0.1.8"
 rust-version = "1.99.0"
-
-[patch."https://github.com/strict-rs/unicode-properties"]
-unicode-properties = { path = "." }

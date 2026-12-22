@@ -56,7 +56,7 @@ fn general_category_test() -> Result<(), PropertyMismatch<[CategoryCase; 4]>> {
 /// New assignments, range endpoints, and default categories follow Unicode 18.
 #[test]
 fn unicode18_categories_and_unassigned_boundaries()
--> Result<(), PropertyMismatch<[CategoryCase; 9]>> {
+-> Result<(), Box<PropertyMismatch<[CategoryCase; 9]>>> {
     let expected = [
         (
             '\u{12550}',
@@ -126,4 +126,5 @@ fn unicode18_categories_and_unassigned_boundaries()
         expected,
         "Unicode 18 assignments, gaps, and category groups must agree",
     )
+    .map_err(Box::new)
 }
