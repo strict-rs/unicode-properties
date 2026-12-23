@@ -5,7 +5,7 @@
 [![Build Status](https://github.com/strict-rs/unicode-properties/actions/workflows/rust.yml/badge.svg?branch=upgrade)](https://github.com/strict-rs/unicode-properties/actions/workflows/rust.yml)
 [![Upstream crates.io release](https://img.shields.io/crates/v/unicode-properties.svg)](https://crates.io/crates/unicode-properties)
 
-Query Unicode `18.0.0` general categories and emoji properties with `#![no_std]`, no allocation, and no runtime dependencies. This fork uses Rust edition `2024`, Rust `1.99.0`, and the strict ecosystem's `upgrade` adoption stage.
+Query Unicode `18.0.0` general categories and emoji properties with `#![no_std]`, no allocation, and no runtime dependencies. The library requires Rust `1.99.0` or newer and uses edition `2024`. Development and CI use Rust `1.100.0`.
 
 ## Features and API
 
@@ -20,14 +20,21 @@ The two features remain independently selectable. `UNICODE_VERSION` is available
 
 ## Consume the fork
 
-The package remains `unicode-properties` `0.1.4`; the upstream crates.io release and this Git source have distinct Unicode data. Apply the source override at the consuming workspace root so Cargo also selects it for transitive consumers:
+With the `cargo-upgrade` registry configured, declare the library in the consuming package or its workspace dependencies. The published library includes its licenses, generated tables, tests, and reference data. Use a repository checkout for the generator and the private extension runner.
+
+```toml
+[dependencies]
+unicode-properties = { version = "0.1.10", registry = "cargo-upgrade" }
+```
+
+If a dependency also requests `unicode-properties` from crates.io, add this patch at the consuming workspace root so compatible requests use the same implementation.
 
 ```toml
 [patch.crates-io]
-unicode-properties = { version = "0.1.4", git = "https://github.com/strict-rs/unicode-properties.git", branch = "upgrade" }
+unicode-properties = { version = "0.1.10", registry = "cargo-upgrade" }
 ```
 
-Preserve each consumer's feature declarations and let Cargo refresh its lockfile. Consumers that require matching identifier/property releases must use Unicode `18.0.0` identifier data as well; the source override does not remove their version-equality checks.
+Preserve each consumer's feature declarations and let Cargo refresh its lockfile. Consumers that check for matching identifier and property releases also need Unicode `18.0.0` identifier data.
 
 ## Regenerate Unicode data
 
@@ -57,12 +64,11 @@ python3 scripts/unicode.py --output scripts/tables.rs
 diff -u src/tables.rs scripts/tables.rs
 ```
 
-Run `just check -- <FEATURE_ARGS>` and `just test-all -- <FEATURE_ARGS>` for every row below. `test-all` includes integration tests and doctests. The data-driven integration tests compare every valid Rust scalar against the official category and emoji records.
+Run `just check` and `just test-all` without arguments to exercise all features in both the library and the independent `stask` runner. The runner has no Unicode features. For each additional library configuration below, run `just check src -- <FEATURE_ARGS>` and `just test-all src -- <FEATURE_ARGS>`. The integration tests compare every valid Rust scalar against the official category and emoji records. The test workflow also runs doctests.
 
 | Selection | `FEATURE_ARGS` |
 | --- | --- |
 | Default | `--features default` |
-| All | `--all-features` |
 | None | `--no-default-features` |
 | General category alone | `--no-default-features --features general-category` |
 | Emoji alone | `--no-default-features --features emoji` |

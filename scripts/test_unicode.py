@@ -163,8 +163,11 @@ class UnicodeGeneratorTests(unittest.TestCase):
             generator.decode_input(data, path)
         self.assertEqual((failure.exception.code, failure.exception.source), ("input-encoding", path))
         self.assertIsInstance(failure.exception.received, UnicodeDecodeError)
-        self.assertIs(failure.exception.received.object, data)
-        self.assertIs(failure.exception.__cause__, failure.exception.received)
+        decoder_error = failure.exception.received
+        self.assertEqual(decoder_error.object, data)
+        self.assertEqual(decoder_error.encoding, "utf-8")
+        self.assertEqual((decoder_error.start, decoder_error.end), (0, 1))
+        self.assertIs(failure.exception.__cause__, decoder_error)
 
     def test_rejects_inconsistent_release_and_oracle_metadata(self):
         for name, text, code in (

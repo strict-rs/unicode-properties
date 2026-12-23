@@ -18,54 +18,59 @@ env:
 jobs:
   build:
     name: Rust 1.100.0 (${{ matrix.profile }})
+    env: &template-env
+      TEMPLATE_CLI_VERSION: ${{ vars.TEMPLATE_CLI_VERSION }}
+      TEMPLATE_RUST_TOOLCHAIN: ${{ vars.TEMPLATE_RUST_TOOLCHAIN }}
+      CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN: ${{ secrets.CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN }}
+      CARGO_REGISTRIES_CARGO_STRICT_TOKEN: ${{ secrets.CARGO_REGISTRIES_CARGO_STRICT_TOKEN }}
+      CARGO_REGISTRIES_STRICT_TOKEN: ${{ secrets.CARGO_REGISTRIES_STRICT_TOKEN }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - profile: default
-            features: --features default
           - profile: all
-            features: --all-features
+            args: ""
+          - profile: default
+            args: src -- --features default
           - profile: none
-            features: --no-default-features
+            args: src -- --no-default-features
           - profile: general-category
-            features: --no-default-features --features general-category
+            args: src -- --no-default-features --features general-category
           - profile: emoji
-            features: --no-default-features --features emoji
+            args: src -- --no-default-features --features emoji
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.100.0
       - uses: taiki-e/install-action@v2
         with:
           tool: just,cargo-nextest
-      - name: Install the standard workflow
-        run: cargo install --git https://github.com/earthlings-dev/template-rs.git --branch main --bin template template-cli
+      - uses: ./.github/actions/setup-template
       - name: Resolve the workspace graph
         run: just update
-      - name: Check all workspace targets
+      - name: Lint the private extension runner
+        if: matrix.profile == 'all'
+        run: just lint stask
+      - name: Check the selected targets
         env:
           RUSTFLAGS: -D warnings
-        run: just check -- ${{ matrix.features }}
+        run: just check ${{ matrix.args }}
       - name: Run integration tests and doctests
         env:
           RUSTFLAGS: -D warnings
           RUSTDOCFLAGS: -D warnings
-        run: just test-all -- ${{ matrix.features }}
+        run: just test-all ${{ matrix.args }}
 
   format:
     runs-on: ubuntu-latest
+    env: *template-env
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.100.0
-      - uses: dtolnay/rust-toolchain@nightly
-        with:
-          components: rustfmt
       - uses: taiki-e/install-action@v2
         with:
           tool: just
-      - name: Install the standard workflow
-        run: cargo install --git https://github.com/earthlings-dev/template-rs.git --branch main --bin template template-cli
+      - uses: ./.github/actions/setup-template
       - name: Format the workspace
         run: just fmt
       - name: Compare formatted files

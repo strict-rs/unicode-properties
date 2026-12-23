@@ -1,6 +1,6 @@
 [package]
 name = "unicode-properties"
-publish = ["strict"]
+publish = ["cargo-upgrade"]
 version = { workspace = true }
 authors = { workspace = true }
 edition = { workspace = true }
@@ -15,7 +15,7 @@ description = """
 Query character Unicode properties according to
 UAX #44 and UTR #51.
 """
-exclude = [ "target/*", "Cargo.lock", "scripts/*" ]
+include = ["/src/**", "/tests/**", "/README.md", "/COPYRIGHT", "/LICENSE-*"]
 rust-version = { workspace = true }
 
 [features]
@@ -34,5 +34,5 @@ authors = ["Charles Lew <crlf0710@gmail.com>", "Manish Goregaokar <manishsmail@g
 edition = "2024"
 license = "(MIT OR Apache-2.0) AND Unicode-3.0"
 repository = "https://github.com/strict-rs/unicode-properties"
-version = "0.1.8"
+version = "0.1.10"
 rust-version = "1.99.0"
